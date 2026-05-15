@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التسجيل — مركز الضاد</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --ink: #080b12;
+            --ink-2: #0f1520;
+            --ink-3: #161e2e;
+            --gold: #c9973a;
+            --gold-2: #e8b96a;
+            --gold-glow: rgba(201, 151, 58, 0.18);
+            --cream: #f5efe3;
+            --cream-dim: rgba(245, 239, 227, 0.5);
+            --accent: #3a7bd5;
+            --accent-glow: rgba(58, 123, 213, 0.15);
+            --r8: 8px;
+            --r16: 16px;
+            --r24: 24px;
+            --r32: 32px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--ink);
+            color: var(--cream);
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            background-size: 200px;
+            opacity: 0.025;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .orb { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(80px); z-index: 0; }
+        .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(201,151,58,0.12), transparent 70%); top: -100px; right: -100px; animation: orbFloat1 12s ease-in-out infinite; }
+        .orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(58,123,213,0.08), transparent 70%); bottom: 0; left: -80px; animation: orbFloat2 15s ease-in-out infinite; }
+        .orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(201,151,58,0.06), transparent 70%); top: 50%; left: 40%; animation: orbFloat3 18s ease-in-out infinite; }
+
+        @keyframes orbFloat1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,40px)} }
+        @keyframes orbFloat2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-30px)} }
+        @keyframes orbFloat3 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(20px,-20px)} 66%{transform:translate(-15px,25px)} }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            height: 68px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 32px;
+            background: rgba(8,11,18,0.6);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(201,151,58,0.12);
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 12px; }
+        .logo-text h1 { font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; color: var(--cream); line-height: 1.2; }
+        .logo-text p { font-size: 11px; color: rgba(245,239,227,0.4); }
+        .header-loc {
+            display: flex; align-items: center; gap: 8px;
+            padding: 7px 16px; border: 1px solid rgba(201,151,58,0.2); border-radius: 100px;
+            font-size: 12px; font-weight: 600; color: var(--gold); text-decoration: none;
+            background: rgba(201,151,58,0.06); transition: all .2s;
+        }
+        .header-loc:hover { background: rgba(201,151,58,0.14); border-color: rgba(201,151,58,0.4); }
+
+        .hero-slider { position: relative; width: 100%; height: 520px; overflow: hidden; margin-top: 68px; }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.2,1), transform 1.2s cubic-bezier(.4,0,.2,1); transform: scale(1.04); }
+        .slide.active { opacity: 1; transform: scale(1); }
+        .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.45) saturate(0.8); }
+        .slide-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,11,18,0.1) 0%, rgba(8,11,18,0.3) 50%, rgba(8,11,18,0.98) 100%); }
+        .slide::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px); pointer-events: none; }
+
+        .hero-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 0 60px 60px; z-index: 5; text-align: center; }
+        .hero-tag { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px; border: 1px solid rgba(201,151,58,0.35); border-radius: 100px; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); background: rgba(201,151,58,0.07); margin-bottom: 18px; animation: tagIn 1s ease both; }
+        .hero-tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 1.5s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+        @keyframes tagIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+        .hero-title { font-family: 'Cairo', sans-serif; font-size: clamp(32px,5vw,58px); font-weight: 900; line-height: 1.15; margin-bottom: 10px; background: linear-gradient(135deg, #fff 0%, var(--gold-2) 55%, var(--gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: titleIn 1s .1s ease both; }
+        .hero-sub { font-size: 16px; color: rgba(245,239,227,0.5); animation: titleIn 1s .2s ease both; }
+        @keyframes titleIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+        .slider-dots { position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
+        .dot { width: 8px; height: 8px; border-radius: 100px; background: rgba(255,255,255,0.2); border: none; cursor: pointer; padding: 0; transition: all .3s; }
+        .dot.active { width: 28px; background: var(--gold); }
+        .slider-bar { position: absolute; bottom: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-2)); z-index: 10; animation: barFill 5s linear infinite; }
+        @keyframes barFill { from{width:0} to{width:100%} }
+
+        main { position: relative; z-index: 5; max-width: 800px; margin: 0 auto; padding: 60px 20px 100px; }
+
+        .step { display: none; }
+        .step.active { display: block; animation: stepIn .5s cubic-bezier(.4,0,.2,1); }
+        @keyframes stepIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+        #step-choice { text-align: center; }
+        .section-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+        .section-eyebrow::before, .section-eyebrow::after { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); opacity: 0.5; }
+        #step-choice h2 { font-family: 'Cairo', sans-serif; font-size: clamp(26px,4vw,40px); font-weight: 900; background: linear-gradient(135deg, var(--cream), var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+        #step-choice > p { color: rgba(245,239,227,0.4); font-size: 15px; margin-bottom: 48px; }
+
+        .choice-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 700px; margin: 0 auto; }
+        .choice-card { position: relative; background: var(--ink-2); border: 1px solid rgba(201,151,58,0.12); border-radius: var(--r24); padding: 40px 24px 32px; cursor: pointer; transition: all .35s cubic-bezier(.4,0,.2,1); overflow: hidden; text-align: center; }
+        .choice-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(201,151,58,0.12), transparent 65%); opacity: 0; transition: opacity .35s; }
+        .choice-card:hover { border-color: rgba(201,151,58,0.45); transform: translateY(-8px); box-shadow: 0 24px 64px rgba(201,151,58,0.12), 0 0 0 1px rgba(201,151,58,0.25); }
+        .choice-card:hover::before { opacity: 1; }
+        .card-num { position: absolute; top: 14px; left: 16px; font-size: 10px; font-weight: 800; letter-spacing: 2px; color: rgba(201,151,58,0.25); }
+        .card-icon { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, rgba(201,151,58,0.18), rgba(201,151,58,0.04)); border: 1px solid rgba(201,151,58,0.2); display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 18px; transition: all .35s; }
+        .choice-card:hover .card-icon { background: linear-gradient(135deg, rgba(201,151,58,0.3), rgba(201,151,58,0.08)); box-shadow: 0 0 28px rgba(201,151,58,0.2); transform: scale(1.08); }
+        .choice-card h3 { font-family: 'Cairo', sans-serif; font-size: 20px; font-weight: 800; color: var(--cream); margin-bottom: 6px; }
+        .choice-card span { font-size: 12px; color: rgba(245,239,227,0.38); }
+        .card-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); opacity: 0; transform: translateY(4px); transition: all .3s; }
+        .choice-card:hover .card-cta { opacity: 1; transform: translateY(0); }
+
+        /* Teacher card special highlight */
+        .choice-card.teacher-card { border-color: rgba(58,123,213,0.25); }
+        .choice-card.teacher-card::before { background: radial-gradient(ellipse at 50% 0%, rgba(58,123,213,0.1), transparent 65%); }
+        .choice-card.teacher-card:hover { border-color: rgba(58,123,213,0.5); box-shadow: 0 24px 64px rgba(58,123,213,0.12), 0 0 0 1px rgba(58,123,213,0.3); }
+        .choice-card.teacher-card .card-icon { background: linear-gradient(135deg, rgba(58,123,213,0.18), rgba(58,123,213,0.04)); border-color: rgba(58,123,213,0.25); }
+        .choice-card.teacher-card:hover .card-icon { background: linear-gradient(135deg, rgba(58,123,213,0.3), rgba(58,123,213,0.08)); box-shadow: 0 0 28px rgba(58,123,213,0.2); }
+        .choice-card.teacher-card .card-cta { color: var(--accent); }
+        .choice-card.teacher-card .card-num { color: rgba(58,123,213,0.3); }
+
+        .form-header { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+        .back-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgba(245,239,227,0.5); border-radius: var(--r8); padding: 10px 16px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: 13px; transition: all .2s; flex-shrink: 0; }
+        .back-btn:hover { background: rgba(201,151,58,0.08); border-color: rgba(201,151,58,0.25); color: var(--gold); }
+        .form-title-wrap { flex: 1; }
+        .form-title-wrap h2 { font-family: 'Cairo', sans-serif; font-size: 24px; font-weight: 800; color: var(--cream); }
+        .form-title-wrap p { font-size: 12px; color: rgba(245,239,227,0.35); margin-top: 2px; }
+
+        .card { background: rgba(15,21,32,0.7); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--r24); padding: 28px; margin-bottom: 16px; backdrop-filter: blur(12px); position: relative; overflow: hidden; }
+        .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(201,151,58,0.03), transparent 60%); pointer-events: none; }
+        .card.accent-card::after { background: linear-gradient(135deg, rgba(58,123,213,0.04), transparent 60%); }
+        .card-title { display: flex; align-items: center; gap: 10px; font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700; color: var(--cream); margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .card-title-icon { width: 30px; height: 30px; background: rgba(201,151,58,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .card-title-icon.blue { background: rgba(58,123,213,0.15); }
+
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media(max-width:540px) {
+            .field-row { grid-template-columns: 1fr; }
+            .choice-cards { grid-template-columns: 1fr; }
+            header { padding: 0 16px; }
+            .hero-content { padding: 0 24px 56px; }
+        }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: rgba(245,239,227,0.35); margin-bottom: 6px; }
+        .field input, .field select { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--r8); font-family: 'Tajawal', sans-serif; font-size: 15px; color: var(--cream); transition: all .2s; direction: rtl; }
+        .field input::placeholder { color: rgba(245,239,227,0.18); }
+        .field input:focus, .field select:focus { outline: none; border-color: rgba(201,151,58,0.4); background: rgba(201,151,58,0.03); box-shadow: 0 0 0 3px rgba(201,151,58,0.07); }
+        .field select option { background: var(--ink-2); color: var(--cream); }
+
+        /* Subject checkboxes */
+        .section-label { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(245,239,227,0.25); margin: 14px 0 10px; }
+        .checks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 7px; margin-top: 6px; }
+        .check-item { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid rgba(255,255,255,0.06); border-radius: var(--r8); cursor: pointer; transition: all .15s; background: rgba(255,255,255,0.015); }
+        .check-item:hover { border-color: rgba(201,151,58,0.28); background: rgba(201,151,58,0.04); }
+        .check-item.blue-check:hover { border-color: rgba(58,123,213,0.35); background: rgba(58,123,213,0.04); }
+        .check-item input[type=checkbox] { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+        .check-item.blue-check input[type=checkbox] { accent-color: var(--accent); }
+        .check-item label { font-size: 13px; font-weight: 500; cursor: pointer; flex: 1; color: rgba(245,239,227,0.7); }
+
+        /* Tabs */
+        .section-tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+        .section-tab { padding: 7px 18px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.08); background: transparent; color: rgba(245,239,227,0.4); font-family: 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .5px; cursor: pointer; transition: all .2s; }
+        .section-tab.active, .section-tab:hover { background: rgba(201,151,58,0.12); color: var(--gold); border-color: rgba(201,151,58,0.35); }
+
+        /* Lang rows */
+        .lang-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid rgba(255,255,255,0.06); border-radius: var(--r8); background: rgba(255,255,255,0.015); margin-bottom: 7px; transition: all .15s; }
+        .lang-row.selected { border-color: rgba(201,151,58,0.35); background: rgba(201,151,58,0.04); }
+        .lang-row input[type=checkbox] { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; }
+        .lang-row label { font-size: 14px; font-weight: 600; flex: 1; cursor: pointer; color: rgba(245,239,227,0.75); }
+        .lang-row select { padding: 5px 10px; border: 1px solid rgba(201,151,58,0.3); border-radius: 6px; font-family: 'Tajawal', sans-serif; font-size: 12px; color: var(--gold); background: rgba(201,151,58,0.08); display: none; min-width: 80px; }
+        .lang-row.selected select { display: block; }
+        .lang-row select option { background: var(--ink-2); color: var(--cream); }
+
+        /* Child cards */
+        .child-card { background: rgba(8,11,18,0.6); border: 1px solid rgba(201,151,58,0.16); border-radius: var(--r16); padding: 20px; margin-bottom: 14px; }
+        .child-card-title { display: flex; justify-content: space-between; align-items: center; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 16px; }
+        .remove-child { background: rgba(255,80,80,0.08); border: 1px solid rgba(255,80,80,0.18); color: #ff7070; border-radius: 6px; padding: 4px 12px; font-size: 11px; cursor: pointer; font-family: 'Tajawal', sans-serif; transition: all .15s; }
+        .remove-child:hover { background: rgba(255,80,80,0.18); }
+        .add-child-btn { width: 100%; padding: 15px; background: transparent; border: 1.5px dashed rgba(201,151,58,0.2); border-radius: var(--r16); color: rgba(201,151,58,0.55); font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s; margin-bottom: 22px; }
+        .add-child-btn:hover { background: rgba(201,151,58,0.04); border-color: rgba(201,151,58,0.4); color: var(--gold); }
+
+        /* CV Upload Area */
+        .cv-upload-area {
+            border: 2px dashed rgba(58,123,213,0.3);
+            border-radius: var(--r16);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .3s;
+            background: rgba(58,123,213,0.03);
+            position: relative;
+        }
+        .cv-upload-area:hover, .cv-upload-area.dragover {
+            border-color: rgba(58,123,213,0.6);
+            background: rgba(58,123,213,0.07);
+        }
+        .cv-upload-area input[type=file] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .cv-upload-icon { font-size: 36px; margin-bottom: 10px; }
+        .cv-upload-title { font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; color: var(--cream); margin-bottom: 5px; }
+        .cv-upload-sub { font-size: 12px; color: rgba(245,239,227,0.35); }
+        .cv-file-name {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 16px;
+            background: rgba(58,123,213,0.1);
+            border: 1px solid rgba(58,123,213,0.25);
+            border-radius: var(--r8);
+            font-size: 13px;
+            color: #7ab3ff;
+            font-weight: 600;
+        }
+        .cv-file-name.show { display: flex; }
+        .cv-remove { background: none; border: none; color: rgba(255,100,100,0.7); cursor: pointer; font-size: 16px; margin-right: auto; }
+
+        /* Teacher subject pills */
+        .subject-optional-note {
+            font-size: 11px;
+            color: rgba(245,239,227,0.3);
+            margin-bottom: 14px;
+            font-style: italic;
+        }
+
+        /* Submit */
+        .submit-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--ink); border: none; border-radius: var(--r16); font-family: 'Cairo', sans-serif; font-size: 16px; font-weight: 900; cursor: pointer; transition: all .28s cubic-bezier(.4,0,.2,1); box-shadow: 0 8px 32px rgba(201,151,58,0.22); letter-spacing: .5px; position: relative; overflow: hidden; }
+        .submit-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent); opacity: 0; transition: opacity .2s; }
+        .submit-btn:hover { transform: translateY(-4px); box-shadow: 0 18px 48px rgba(201,151,58,0.35); }
+        .submit-btn:hover::before { opacity: 1; }
+        .submit-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+        .submit-btn.blue-btn { background: linear-gradient(135deg, #3a7bd5, #5b9aee); box-shadow: 0 8px 32px rgba(58,123,213,0.22); }
+        .submit-btn.blue-btn:hover { box-shadow: 0 18px 48px rgba(58,123,213,0.35); }
+
+        /* Success */
+        #step-success { text-align: center; padding: 80px 20px; }
+        .success-ring { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, rgba(201,151,58,0.18), transparent 70%); border: 1px solid rgba(201,151,58,0.28); display: flex; align-items: center; justify-content: center; font-size: 46px; margin: 0 auto 26px; animation: successPop .6s cubic-bezier(.175,.885,.32,1.5) both, pulse 2.5s 1s ease-in-out infinite; }
+        @keyframes successPop { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+        @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(201,151,58,0.2)} 50%{box-shadow:0 0 0 22px rgba(201,151,58,0)} }
+        #step-success h2 { font-family: 'Cairo', sans-serif; font-size: 32px; font-weight: 900; background: linear-gradient(135deg, var(--cream), var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 12px; }
+        #step-success p { color: rgba(245,239,227,0.4); font-size: 15px; }
+
+        /* Loading */
+        .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(8,11,18,0.85); backdrop-filter: blur(12px); z-index: 999; align-items: center; justify-content: center; }
+        .loading-overlay.show { display: flex; }
+        .loading-box { background: var(--ink-2); border: 1px solid rgba(201,151,58,0.18); border-radius: var(--r24); padding: 36px 56px; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+        .spinner { width: 42px; height: 42px; border: 3px solid rgba(201,151,58,0.12); border-top-color: var(--gold); border-radius: 50%; animation: spin .65s linear infinite; margin: 0 auto 14px; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        .loading-box p { color: var(--gold); font-weight: 700; font-size: 14px; }
+
+        .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--r8);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    color: var(--cream);
+    resize: vertical;
+    min-height: 120px;
+}
+.field textarea:focus {
+    outline: none;
+    border-color: rgba(201,151,58,0.4);
+    background: rgba(201,151,58,0.03);
+}
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p>جاري الإرسال...</p>
+        </div>
+    </div>
+
+   <header>
+    <div class="logo-wrap">
+        <img src="logo.jpg" alt="شعار مركز الضاد"
+            style="height:40px;width:40px;object-fit:contain;border-radius:10px;box-shadow:0 0 24px rgba(201,151,58,0.3);">
+
+        <div class="logo-text">
+            <h1>مركز الضاد</h1>
+            <p>دروس الدعم وتعليم اللغات</p>
+        </div>
+    </div>
+
+    <div class="header-loc"
+        style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 18px;text-align:left;margin-right:auto;">
+
+        <div style="display:flex;align-items:center;gap:6px;">
+            📍
+            <span>حي بن شرقي قرب الملعب البلدي - المدية</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;">
+            📞
+            <span>07.95.58.66.00</span>
+        </div>
+
+    </div>
+</header>
+    <!-- HERO SLIDER -->
+    <div class="hero-slider" id="hero-slider">
+        <div class="slide active" id="slide-0">
+            <img src="p1.jpg" alt="مركز الضاد 1" loading="eager">
+            <div class="slide-overlay"></div>
+        </div>
+        <div class="slide" id="slide-1">
+            <img src="p2.jpg" alt="مركز الضاد 2" loading="lazy">
+            <div class="slide-overlay"></div>
+        </div>
+        <div class="slide" id="slide-2">
+            <img src="p3.jpg" alt="مركز الضاد 3" loading="lazy">
+            <div class="slide-overlay"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-tag">
+                <div class="hero-tag-dot"></div> استمارة التسجيل الرسمية
+            </div>
+            <h1 class="hero-title">مرحباً بكم في مركز الضاد</h1>
+            <p class="hero-sub">سجّل نفسك أو أبناءك في برامجنا التعليمية المتميزة</p>
+        </div>
+
+        <div class="slider-dots" id="slider-dots">
+            <button class="dot active" onclick="goSlide(0)"></button>
+            <button class="dot" onclick="goSlide(1)"></button>
+            <button class="dot" onclick="goSlide(2)"></button>
+        </div>
+        <div class="slider-bar" id="slider-bar"></div>
+    </div>
+
+    <main>
+
+        <!-- STEP 1: CHOICE -->
+        <div id="step-choice" class="step active">
+            <div class="section-eyebrow">اختر نوع التسجيل</div>
+            <h2>كيف تودّ التسجيل؟</h2>
+            <p>اختر الخيار المناسب للمتابعة</p>
+            <div class="choice-cards">
+                <div class="choice-card" onclick="showStep('parent')">
+                    <span class="card-num">01</span>
+                    <div class="card-icon">👨‍👩‍👧</div>
+                    <h3>ولي الأمر</h3>
+                    <span>أسجّل أبنائي في المركز</span>
+                    <div class="card-cta">ابدأ التسجيل ←</div>
+                </div>
+                <div class="choice-card" onclick="showStep('student')">
+                    <span class="card-num">02</span>
+                    <div class="card-icon">🎓</div>
+                    <h3>التلميذ</h3>
+                    <span>أسجّل نفسي مباشرة</span>
+                    <div class="card-cta">ابدأ التسجيل ←</div>
+                </div>
+                <div class="choice-card teacher-card" onclick="showStep('teacher')">
+                    <span class="card-num">03</span>
+                    <div class="card-icon">👨‍🏫</div>
+                    <h3>الأستاذ</h3>
+                    <span>أتقدّم للتدريس في المركز</span>
+                    <div class="card-cta">ابدأ التقديم ←</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2A: PARENT -->
+        <div id="step-parent" class="step">
+            <div class="form-header">
+                <button class="back-btn" onclick="showStep('choice')">← رجوع</button>
+                <div class="form-title-wrap">
+                    <h2>تسجيل ولي الأمر</h2>
+                    <p>أدخل بياناتك وبيانات أبنائك</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><div class="card-title-icon">👤</div> معلومات ولي الأمر</div>
+                <div class="field-row">
+                    <div class="field"><label>الاسم</label><input type="text" id="p-nom" placeholder="الاسم الأول"></div>
+                    <div class="field"><label>اللقب</label><input type="text" id="p-prenom" placeholder="اللقب العائلي"></div>
+                </div>
+                <div class="field"><label>رقم الهاتف</label><input type="tel" id="p-tel" placeholder="05XXXXXXXX"></div>
+            </div>
+            <div class="card">
+                <div class="card-title"><div class="card-title-icon">👧</div> الأبناء المسجّلون</div>
+                <div id="children-container"></div>
+                <button type="button" class="add-child-btn" onclick="addChild()">+ إضافة ابن / ابنة</button>
+            </div>
+            <button type="button" class="submit-btn" onclick="submitParent()">إرسال التسجيل ✓</button>
+        </div>
+
+        <!-- STEP 2B: STUDENT -->
+        <div id="step-student" class="step">
+            <div class="form-header">
+                <button class="back-btn" onclick="showStep('choice')">← رجوع</button>
+                <div class="form-title-wrap">
+                    <h2>تسجيل التلميذ</h2>
+                    <p>أدخل بياناتك واختياراتك</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><div class="card-title-icon">👤</div> المعلومات الشخصية</div>
+                <div class="field-row">
+                    <div class="field"><label>الاسم</label><input type="text" id="s-nom" placeholder="الاسم الأول"></div>
+                    <div class="field"><label>اللقب</label><input type="text" id="s-prenom" placeholder="اللقب العائلي"></div>
+                </div>
+                <div class="field"><label>رقم الهاتف</label><input type="tel" id="s-tel" placeholder="05XXXXXXXX"></div>
+            </div>
+            <div class="card">
+                <div class="card-title"><div class="card-title-icon">📚</div> اختيار الخدمات</div>
+                <div class="section-tabs">
+                    <button type="button" class="section-tab active" onclick="switchTab(this,'s-langs')">🌍 اللغات</button>
+                    <button type="button" class="section-tab" onclick="switchTab(this,'s-support')">📖 دروس الدعم</button>
+                    <button type="button" class="section-tab" onclick="switchTab(this,'s-workshops')">🎨 الورشات</button>
+                </div>
+                <div id="s-langs">
+                    <p class="section-label">اختر اللغة والمستوى</p>
+                    <div id="student-langs"></div>
+                </div>
+                <div id="s-support" class="hidden">
+                    <p class="section-label">اختر مادة الدعم</p>
+                    <div id="student-support" class="checks-grid"></div>
+                </div>
+                <div id="s-workshops" class="hidden">
+                    <p class="section-label">اختر الورشة</p>
+                    <div id="student-workshops" class="checks-grid"></div>
+                </div>
+            </div>
+            <button type="button" class="submit-btn" onclick="submitStudent()">إرسال التسجيل ✓</button>
+        </div>
+
+        <!-- STEP 2C: TEACHER -->
+        <div id="step-teacher" class="step">
+            <div class="form-header">
+                <button class="back-btn" onclick="showStep('choice')">← رجوع</button>
+                <div class="form-title-wrap">
+                    <h2>تسجيل الأستاذ</h2>
+                    <p>أدخل بياناتك وارفع سيرتك الذاتية</p>
+                </div>
+            </div>
+
+            <div class="card accent-card">
+                <div class="card-title"><div class="card-title-icon blue">👤</div> المعلومات الشخصية</div>
+                <div class="field-row">
+                    <div class="field"><label>الاسم</label><input type="text" id="t-nom" placeholder="الاسم الأول"></div>
+                    <div class="field"><label>اللقب</label><input type="text" id="t-prenom" placeholder="اللقب العائلي"></div>
+                </div>
+                <div class="field"><label>رقم الهاتف</label><input type="tel" id="t-tel" placeholder="05XXXXXXXX"></div>
+            </div>
+
+            <div class="card accent-card">
+                <div class="card-title"><div class="card-title-icon blue">📘</div> المواد التي يدرّسها</div>
+                <p class="subject-optional-note">يمكن اختيار أكثر من مادة</p>
+                <div id="teacher-subjects" class="checks-grid"></div>
+            </div>
+
+            <div class="card accent-card">
+                <div class="card-title">
+                    <div class="card-title-icon blue">📝</div> نبذة عن الأستاذ
+                </div>
+
+                <div class="field">
+                    <label>اكتب وصفك (خبرتك، تخصصك، طريقة التدريس...)</label>
+                    <textarea id="t-bio" rows="5"
+                        placeholder="مثال: أستاذ لغة فرنسية لدي 5 سنوات خبرة في التعليم، أستعمل طرق حديثة لتبسيط الدروس..."></textarea>
+                </div>
+            </div>
+
+            <button type="button" class="submit-btn blue-btn" onclick="submitTeacher()">إرسال الطلب ✓</button>
+        </div>
+
+        <!-- SUCCESS -->
+        <div id="step-success" class="step">
+            <div class="success-ring">🎉</div>
+            <h2>تم الإرسال بنجاح!</h2>
+            <p id="success-msg">شكراً لك، سيتم التواصل معك من طرف إدارة مركز الضاد قريباً.</p>
+        </div>
+
+    </main>
+
+    <script>
+        const EMAILJS_SERVICE  = 'service_nbhub3c';
+        const EMAILJS_TEMPLATE = 'template_zrg5di8';
+        const EMAILJS_KEY      = 'onn5DQplZ5q4YA1pz';
+        emailjs.init(EMAILJS_KEY);
+
+        const LANGUAGES  = ['الفرنسية', 'الإنجليزية', 'الإسبانية'];
+        const LEVELS     = ['A1', 'A2', 'B1', 'B2', 'C1'];
+        const SUPPORT    = ['عربية', 'رياضيات', 'فرنسية', 'إنجليزية', 'فيزياء', 'علوم طبيعية'];
+        const WORKSHOPS  = ['نادي السروبان', 'ورشة القراءة', 'ورشة تحسين الخط', 'ورشة تحفيظ جدول الضرب', 'ورشة الأربعين نووية', 'ورشة نادي البيان لتحفيظ القرآن', 'ورشة الخط العربي', 'ورشة المكعب السحري', 'ورشة المتابعة النفسية'];
+        const T_SUBJECTS = ['عربية', 'رياضيات', 'فرنسية', 'إنجليزية', 'فيزياء', 'علوم طبيعية', 'إسبانية', 'تاريخ وجغرافيا', 'فلسفة', 'إعلام آلي', 'تربية إسلامية'];
+
+        let childCount = 0;
+        let cvFile = null;
+
+        /* ── SLIDER ── */
+        let currentSlide = 0, slideCount = 3, sliderTimer = null;
+        function goSlide(n) {
+            document.getElementById('slide-' + currentSlide).classList.remove('active');
+            document.querySelectorAll('#slider-dots .dot')[currentSlide].classList.remove('active');
+            currentSlide = n;
+            document.getElementById('slide-' + currentSlide).classList.add('active');
+            document.querySelectorAll('#slider-dots .dot')[currentSlide].classList.add('active');
+            const bar = document.getElementById('slider-bar');
+            bar.style.animation = 'none'; bar.offsetHeight;
+            bar.style.animation = 'barFill 5s linear infinite';
+        }
+        function nextSlide() { goSlide((currentSlide + 1) % slideCount); }
+        sliderTimer = setInterval(nextSlide, 5000);
+        document.getElementById('hero-slider').addEventListener('mouseenter', () => clearInterval(sliderTimer));
+        document.getElementById('hero-slider').addEventListener('mouseleave', () => { sliderTimer = setInterval(nextSlide, 5000); });
+
+        /* ── STEPS ── */
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            const map = { choice:'step-choice', parent:'step-parent', student:'step-student', teacher:'step-teacher', success:'step-success' };
+            document.getElementById(map[step]).classList.add('active');
+            if (step === 'parent'  && childCount === 0) addChild();
+            if (step === 'student') buildStudentSelections();
+            if (step === 'teacher') buildTeacherSubjects();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchTab(btn, sectionId) {
+            document.querySelectorAll('#step-student .section-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            ['s-langs','s-support','s-workshops'].forEach(id =>
+                document.getElementById(id).classList.toggle('hidden', id !== sectionId));
+        }
+        function switchChildTab(btn, idx, section) {
+            const card = document.getElementById('child-' + idx);
+            card.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            ['langs','support','workshops'].forEach(s =>
+                document.getElementById(`c${idx}-${s}`).classList.toggle('hidden', s !== section));
+        }
+
+        /* ── STUDENT SELECTIONS ── */
+        function buildStudentSelections() {
+            if (document.getElementById('student-langs').children.length > 0) return;
+            const ll = document.getElementById('student-langs');
+            LANGUAGES.forEach((lang, i) => {
+                const row = document.createElement('div'); row.className = 'lang-row'; row.id = `slr${i}`;
+                row.innerHTML = `<input type="checkbox" id="slang${i}" onchange="toggleLangRow(this,'slr${i}')">
+                <label for="slang${i}">${lang}</label>
+                <select id="slang-level${i}">${LEVELS.map(l => `<option>${l}</option>`).join('')}</select>`;
+                ll.appendChild(row);
+            });
+            const sl = document.getElementById('student-support');
+            SUPPORT.forEach((s, i) => {
+                const d = document.createElement('div'); d.className = 'check-item';
+                d.innerHTML = `<input type="checkbox" id="ssup${i}" value="${s}"><label for="ssup${i}">${s}</label>`;
+                sl.appendChild(d);
+            });
+            const wl = document.getElementById('student-workshops');
+            WORKSHOPS.forEach((w, i) => {
+                const d = document.createElement('div'); d.className = 'check-item';
+                d.innerHTML = `<input type="checkbox" id="swrk${i}" value="${w}"><label for="swrk${i}">${w}</label>`;
+                wl.appendChild(d);
+            });
+        }
+
+        /* ── TEACHER SUBJECTS ── */
+        function buildTeacherSubjects() {
+            const container = document.getElementById('teacher-subjects');
+            if (container.children.length > 0) return;
+            T_SUBJECTS.forEach((subj, i) => {
+                const d = document.createElement('div'); d.className = 'check-item blue-check';
+                d.innerHTML = `<input type="checkbox" id="tsub${i}" value="${subj}"><label for="tsub${i}">${subj}</label>`;
+                container.appendChild(d);
+            });
+        }
+
+        /* ── CV UPLOAD ── */
+        function handleCVSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('حجم الملف كبير جداً، الحد الأقصى هو 5MB');
+                    input.value = '';
+                    return;
+                }
+                cvFile = file;
+                document.getElementById('cv-file-label').textContent = file.name;
+                document.getElementById('cv-file-display').classList.add('show');
+            }
+        }
+
+        function removeCV() {
+            cvFile = null;
+            document.getElementById('t-cv').value = '';
+            document.getElementById('cv-file-display').classList.remove('show');
+        }
+
+        // Drag and drop
+        const dropZone = document.getElementById('cv-drop-zone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault(); dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length) {
+                const fakeInput = { files: files };
+                handleCVSelect(fakeInput);
+            }
+        });
+
+        function toggleLangRow(cb, rowId) { document.getElementById(rowId).classList.toggle('selected', cb.checked); }
+
+        /* ── CHILDREN ── */
+        function addChild() {
+            childCount++; const idx = childCount;
+            const div = document.createElement('div');
+            div.className = 'child-card'; div.id = 'child-' + idx;
+            div.innerHTML = `
+            <div class="child-card-title">
+                <span>✦ الابن/الابنة رقم ${idx}</span>
+                ${idx > 1 ? `<button type="button" class="remove-child js-remove">✕ حذف</button>` : ''}
+            </div>
+            <div class="field-row">
+                <div class="field"><label>الاسم</label><input type="text" id="c${idx}-nom" placeholder="الاسم"></div>
+                <div class="field"><label>اللقب</label><input type="text" id="c${idx}-prenom" placeholder="اللقب"></div>
+            </div>
+            <div class="section-tabs" style="margin-bottom:10px">
+                <button type="button" class="section-tab active" onclick="switchChildTab(this,${idx},'langs')">🌍 اللغات</button>
+                <button type="button" class="section-tab" onclick="switchChildTab(this,${idx},'support')">📖 دروس الدعم</button>
+                <button type="button" class="section-tab" onclick="switchChildTab(this,${idx},'workshops')">🎨 الورشات</button>
+            </div>
+            <div id="c${idx}-langs">${buildChildLangs(idx)}</div>
+            <div id="c${idx}-support" class="hidden">${buildChildChecks(idx,'sup',SUPPORT)}</div>
+            <div id="c${idx}-workshops" class="hidden">${buildChildChecks(idx,'wrk',WORKSHOPS)}</div>`;
+            document.getElementById('children-container').appendChild(div);
+            const removeBtn = div.querySelector('.js-remove');
+            if (removeBtn) removeBtn.addEventListener('click', () => div.remove());
+        }
+
+        function buildChildLangs(idx) {
+            return LANGUAGES.map((lang, i) => `
+            <div class="lang-row" id="c${idx}lr${i}">
+                <input type="checkbox" id="c${idx}l${i}" onchange="document.getElementById('c${idx}lr${i}').classList.toggle('selected',this.checked)">
+                <label for="c${idx}l${i}">${lang}</label>
+                <select id="c${idx}ll${i}">${LEVELS.map(l => `<option>${l}</option>`).join('')}</select>
+            </div>`).join('');
+        }
+        function buildChildChecks(idx, prefix, items) {
+            return `<div class="checks-grid">${items.map((item, i) =>
+                `<div class="check-item"><input type="checkbox" id="c${idx}${prefix}${i}" value="${item}"><label for="c${idx}${prefix}${i}">${item}</label></div>`
+            ).join('')}</div>`;
+        }
+
+        /* ── COLLECT HELPERS ── */
+        function collectStudentSelections(prefix) {
+            const langs = [], support = [], workshops = [];
+            LANGUAGES.forEach((lang, i) => {
+                const cb = document.getElementById(`${prefix}lang${i}`);
+                if (cb && cb.checked) { const lv = document.getElementById(`${prefix}lang-level${i}`); langs.push(`${lang} (${lv ? lv.value : ''})`); }
+            });
+            SUPPORT.forEach((s, i) => { const cb = document.getElementById(`${prefix}sup${i}`); if (cb && cb.checked) support.push(s); });
+            WORKSHOPS.forEach((w, i) => { const cb = document.getElementById(`${prefix}wrk${i}`); if (cb && cb.checked) workshops.push(w); });
+            let out = '';
+            if (langs.length)     out += `  • اللغات: ${langs.join(' | ')}\n`;
+            if (support.length)   out += `  • دروس الدعم: ${support.join(' | ')}\n`;
+            if (workshops.length) out += `  • الورشات: ${workshops.join(' | ')}\n`;
+            return out || '  (لا يوجد اختيار)\n';
+        }
+        function collectChildSelections(idx) {
+            const langs = [], support = [], workshops = [];
+            LANGUAGES.forEach((lang, i) => {
+                const cb = document.getElementById(`c${idx}l${i}`);
+                if (cb && cb.checked) { const lv = document.getElementById(`c${idx}ll${i}`); langs.push(`${lang} (${lv ? lv.value : ''})`); }
+            });
+            SUPPORT.forEach((s, i) => { const cb = document.getElementById(`c${idx}sup${i}`); if (cb && cb.checked) support.push(s); });
+            WORKSHOPS.forEach((w, i) => { const cb = document.getElementById(`c${idx}wrk${i}`); if (cb && cb.checked) workshops.push(w); });
+            let out = '';
+            if (langs.length)     out += `    • اللغات: ${langs.join(' | ')}\n`;
+            if (support.length)   out += `    • دروس الدعم: ${support.join(' | ')}\n`;
+            if (workshops.length) out += `    • الورشات: ${workshops.join(' | ')}\n`;
+            return out || '    (لا يوجد اختيار)\n';
+        }
+
+        /* ── LOADING ── */
+        function setLoading(show) { document.getElementById('loading-overlay').classList.toggle('show', show); }
+
+        function sendEmail(params) {
+            setLoading(true);
+            emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, params)
+                .then(() => { setLoading(false); showStep('success'); })
+                .catch(err => { setLoading(false); alert('حدث خطأ في الإرسال، يرجى المحاولة مرة أخرى.\nError: ' + JSON.stringify(err)); });
+        }
+
+        /* ── SUBMIT PARENT ── */
+        function submitParent() {
+            const nom = document.getElementById('p-nom').value.trim();
+            const prenom = document.getElementById('p-prenom').value.trim();
+            const tel = document.getElementById('p-tel').value.trim();
+            if (!nom || !prenom || !tel) { alert('يرجى تعبئة جميع معلومات ولي الأمر'); return; }
+            const cards = document.querySelectorAll('.child-card');
+            if (!cards.length) { alert('يرجى إضافة طفل واحد على الأقل'); return; }
+            let childrenText = '', valid = true;
+            cards.forEach(card => {
+                const idx = card.id.replace('child-', '');
+                const cNom = document.getElementById(`c${idx}-nom`)?.value.trim();
+                const cPrenom = document.getElementById(`c${idx}-prenom`)?.value.trim();
+                if (!cNom || !cPrenom) { valid = false; return; }
+                childrenText += `\n👦 ${cNom} ${cPrenom}\n` + collectChildSelections(idx);
+            });
+            if (!valid) { alert('يرجى تعبئة اسم ولقب كل الأبناء'); return; }
+            const message = `━━━━━━━━━━━━━━━━━━━\n📋 نوع التسجيل: ولي الأمر\n━━━━━━━━━━━━━━━━━━━\n\n👤 ولي الأمر: ${nom} ${prenom}\n📞 الهاتف: ${tel}\n\n👨‍👩‍👧 الأبناء:\n${childrenText}`;
+            sendEmail({ title:'ولي أمر', name:`${nom} ${prenom}`, email:'choutech99@gmail.com', message });
+        }
+
+        /* ── SUBMIT STUDENT ── */
+        function submitStudent() {
+            const nom = document.getElementById('s-nom').value.trim();
+            const prenom = document.getElementById('s-prenom').value.trim();
+            const tel = document.getElementById('s-tel').value.trim();
+            if (!nom || !prenom || !tel) { alert('يرجى تعبئة جميع المعلومات الشخصية'); return; }
+            const selections = collectStudentSelections('s');
+            const message = `━━━━━━━━━━━━━━━━━━━\n📋 نوع التسجيل: تلميذ\n━━━━━━━━━━━━━━━━━━━\n\n👤 التلميذ: ${nom} ${prenom}\n📞 الهاتف: ${tel}\n\n📚 الاختيارات:\n${selections}`;
+            sendEmail({ title:'تلميذ', name:`${nom} ${prenom}`, email:'choutech99@gmail.com', message });
+        }
+
+        /* ── SUBMIT TEACHER ── */
+        function submitTeacher() {
+    const nom = document.getElementById('t-nom').value.trim();
+    const prenom = document.getElementById('t-prenom').value.trim();
+    const tel = document.getElementById('t-tel').value.trim();
+    const bio = document.getElementById('t-bio').value.trim();
+
+    if (!nom || !prenom || !tel) {
+        alert('يرجى تعبئة جميع المعلومات الشخصية');
+        return;
+    }
+
+    // المواد المختارة
+    const subjects = [];
+    T_SUBJECTS.forEach((subj, i) => {
+        const cb = document.getElementById(`tsub${i}`);
+        if (cb && cb.checked) subjects.push(subj);
+    });
+
+    setLoading(true);
+
+    emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        title: 'أستاذ',
+        name: `${nom} ${prenom}`,
+        email: 'choutech99@gmail.com',
+        message: `
+━━━━━━━━━━━━━━━━━━━
+📋 تم استلام طلبك
+━━━━━━━━━━━━━━━━━━━
+
+👤 الاسم: ${nom} ${prenom}
+📞 الهاتف: ${tel}
+
+📘 المواد: ${subjects.length ? subjects.join(' | ') : 'لم يتم اختيار مواد'}
+
+📝 نبذة: ${bio || 'لم يتم إضافة وصف'}
+
+━━━━━━━━━━━━━━━━━━━
+✅ شكراً لتسجيلك أستاذ
+سيتم التواصل معك من طرف إدارة مركز الضاد قريباً.
+`
+    }).then(() => {
+        setLoading(false);
+        document.getElementById('success-msg').textContent =
+            'شكراً أستاذ، تم استلام معلوماتك وسيتم التواصل معك قريباً.';
+        showStep('success');
+    }).catch(err => {
+        setLoading(false);
+        alert('حدث خطأ في الإرسال، حاول مرة أخرى');
+        console.error(err);
+    });
+}
+    </script>
+</body>
+</html>
